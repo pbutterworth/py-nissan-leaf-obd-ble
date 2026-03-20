@@ -41,9 +41,64 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-## Configurable BLE UUIDs
+## Configurable options
 
-The default GATT service and characteristic UUIDs match the LeLink OBD BLE dongle. When used with the Home Assistant integration, the service and read/write characteristic UUIDs are configurable per device in the UI. For custom use, `async_get_data(options=None)` accepts an optional `options` dict with keys `service_uuid`, `characteristic_uuid_read`, and `characteristic_uuid_write`; omit keys to use the library defaults.
+`async_get_data(options=None)` accepts an optional `options` dict. All keys are optional; omit any to use the library default.
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `vehicle_type` | `"ze1"` | Vehicle model variant. One of `"ze0"`, `"aze0_24kwh"`, `"aze0_30kwh"`, `"ze1"`. |
+| `service_uuid` | LeLink default | BLE GATT service UUID. |
+| `characteristic_uuid_read` | LeLink default | BLE GATT read characteristic UUID. |
+| `characteristic_uuid_write` | LeLink default | BLE GATT write characteristic UUID. |
+
+### BLE UUIDs
+
+The default GATT service and characteristic UUIDs match the LeLink OBD BLE dongle. When used with the Home Assistant integration, these UUIDs are configurable per device in the UI.
+
+## Development
+
+Tests run inside a Docker container so there are no host Python version or
+dependency requirements beyond Docker and `make`.
+
+### Workflow
+
+```bash
+# Build image and start the background dev container (once per session)
+make up
+
+# Run the full test suite
+make test
+
+# Run a specific test file or directory
+make test ARGS="tests/decoders/test_can_response.py"
+
+# Run tests matching a keyword
+make test ARGS="-k test_decoder"
+
+# Run tests with coverage report
+make test-cov
+
+# Open an interactive shell inside the container
+make cli
+
+# Stop the background container
+make down
+
+# Remove the container and locally-built image
+make clean
+```
+
+### How it works
+
+The [Dockerfile](Dockerfile) installs `pytest`/`pytest-cov` and the package
+itself into a `python:3.11-slim` image, caching the dependency layer
+separately from the source so rebuilds are fast.
+
+[docker-compose.yml](docker-compose.yml) mounts the project root at `/app`
+inside the running container, so edits on the host are reflected immediately
+without a rebuild. `make test` and `make cli` exec into that long-running
+container rather than starting a fresh one each time.
 
 ## License
 
