@@ -97,13 +97,6 @@ _base_leaf_commands = {
     "speed":                 OBDCommand("speed",                 "Vehicle speed",                b"0322121a",    5,  speed,                  header=b"797",),
     "ac_on":                 OBDCommand("ac_on",                 "AC status",                    b"03221106",    5,  ac_on,                  header=b"797",),
     "rear_heater":           OBDCommand("rear_heater",           "Rear heater status",           b"0322110f",    4,  rear_heater,            header=b"797",),
-
-    "odometer":              OBDCommand("odometer",              "Total odometer reading (km)",  b"03220e01",    6,  odometer,               header=b"743",),
-    "tp_fr":                 OBDCommand("tp_fr",                 "Tyre pressure front right",    b"03220e25",    4,  tp_fr,                  header=b"743",),
-    "tp_fl":                 OBDCommand("tp_fl",                 "Tyre pressure front left",     b"03220e26",    4,  tp_fl,                  header=b"743",),
-    "tp_rr":                 OBDCommand("tp_rr",                 "Tyre pressure rear right",     b"03220e27",    4,  tp_rr,                  header=b"743",),
-    "tp_rl":                 OBDCommand("tp_rl",                 "Tyre pressure rear left",      b"03220e28",    4,  tp_rl,                  header=b"743",),
-    "range_remaining":       OBDCommand("range_remaining",       "Remaining range (km)",         b"03220e24",    13, range_remaining,        header=b"743",),
 }
 
 leaf_commands_ze0 = {
@@ -114,13 +107,13 @@ leaf_commands_ze0 = {
 leaf_commands_aze0_24kwh = {
     **_base_leaf_commands,
     "eco_mode":              OBDCommand("eco_mode",              "ECO mode status",              b"03221318",    5,  eco_mode,               header=b"797",),
-    "lbc":                   OBDCommand("lbc",                   "Li-ion battery controller",    b"022101",      41, lbc_ze0,               header=b"79B",),
+    "lbc":                   OBDCommand("lbc",                   "Li-ion battery controller",    b"022101",      41, lbc_ze0,                header=b"79B",),
 }
 
 leaf_commands_aze0_30kwh = {
     **_base_leaf_commands,
     "eco_mode":              OBDCommand("eco_mode",              "ECO mode status",              b"03221318",    5,  eco_mode,               header=b"797",),
-    "lbc":                   OBDCommand("lbc",                   "Li-ion battery controller",    b"022101",      43, lbc_ze0,               header=b"79B",),
+    "lbc":                   OBDCommand("lbc",                   "Li-ion battery controller",    b"022101",      43, lbc_ze0,                header=b"79B",),
 }
 
 leaf_commands_ze1 = {
@@ -128,6 +121,12 @@ leaf_commands_ze1 = {
     "eco_mode":              OBDCommand("eco_mode",              "ECO mode status",              b"03221318",    5,  eco_mode,               header=b"797",),
     "e_pedal_mode":          OBDCommand("e_pedal_mode",          "e-Pedal mode status",          b"0322131A",    5,  e_pedal_mode,           header=b"797",),
     "lbc":                   OBDCommand("lbc",                   "Li-ion battery controller",    b"022101",      53, lbc_ze1,                header=b"79B",),
+    "odometer":              OBDCommand("odometer",              "Total odometer reading (km)",  b"03220e01",    6,  odometer,               header=b"743",),
+    "tp_fr":                 OBDCommand("tp_fr",                 "Tyre pressure front right",    b"03220e25",    4,  tp_fr,                  header=b"743",),
+    "tp_fl":                 OBDCommand("tp_fl",                 "Tyre pressure front left",     b"03220e26",    4,  tp_fl,                  header=b"743",),
+    "tp_rr":                 OBDCommand("tp_rr",                 "Tyre pressure rear right",     b"03220e27",    4,  tp_rr,                  header=b"743",),
+    "tp_rl":                 OBDCommand("tp_rl",                 "Tyre pressure rear left",      b"03220e28",    4,  tp_rl,                  header=b"743",),
+    "range_remaining":       OBDCommand("range_remaining",       "Remaining range (km)",         b"03220e24",    13, range_remaining,        header=b"743",),
 }
 # fmt: on
 
