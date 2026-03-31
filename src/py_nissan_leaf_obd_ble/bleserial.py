@@ -38,7 +38,7 @@ class bleserial:
         self._characteristic_uuid_write = characteristic_uuid_write
         self._client: BleakClient | None = None
         self._rx_buffer = bytearray()
-        self._timeout = None
+        self._timeout = 5.0
         self._closing = False
         self._close_lock = asyncio.Lock()
         self._write_timeout = None
@@ -204,12 +204,14 @@ class bleserial:
         """Read from the buffer."""
         try:
             logger.debug("Reading %s bytes of data", size)
-            while len(self._rx_buffer) < size:
-                await asyncio.sleep(0.01)
+            await asyncio.wait_for(self._wait_for_data(size), timeout=self._timeout)
             data = self._rx_buffer[:size]
             self._rx_buffer = self._rx_buffer[size:]
             logger.debug("Read data: %s", data)
             return bytes(data)
+        except TimeoutError as e:
+            logger.error("Read operation timed out after %s seconds", self._timeout)
+            raise BleakError("Read operation timed out") from e
         except Exception as e:
             logger.error("Failed to read data: %s", e)
             raise
@@ -230,4 +232,3 @@ class bleserial:
         except Exception as e:
             logger.error("Failed to read line: %s", e)
             raise
-
