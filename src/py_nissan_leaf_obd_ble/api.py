@@ -5,10 +5,17 @@ import logging
 
 from bleak.backends.device import BLEDevice
 
-from .commands import leaf_commands
+from .commands import leaf_commands_aze0_24kwh, leaf_commands_aze0_30kwh, leaf_commands_ze0, leaf_commands_ze1
 from .obd import OBD
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
+
+_VEHICLE_COMMANDS = {
+    "ze0": leaf_commands_ze0,
+    "aze0_24kwh": leaf_commands_aze0_24kwh,
+    "aze0_30kwh": leaf_commands_aze0_30kwh,
+    "ze1": leaf_commands_ze1,
+}
 
 
 class NissanLeafObdBleApiClient:
@@ -36,6 +43,8 @@ class NissanLeafObdBleApiClient:
         service_uuid = opts.get("service_uuid")
         characteristic_uuid_read = opts.get("characteristic_uuid_read")
         characteristic_uuid_write = opts.get("characteristic_uuid_write")
+        vehicle_type = opts.get("vehicle_type", "ze1")
+        commands = _VEHICLE_COMMANDS.get(vehicle_type, leaf_commands_ze1)
 
         api = await OBD.create(
             self._ble_device,

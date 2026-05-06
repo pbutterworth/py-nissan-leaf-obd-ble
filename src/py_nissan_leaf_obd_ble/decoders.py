@@ -293,8 +293,8 @@ def range_remaining(messages):
     return {"range_remaining": v}
 
 
-def lbc(messages):
-    """Decode LBC message."""
+def lbc_ze0(messages):
+    """Decode LBC message for AZE0 24kWh (41-byte response) and AZE0 30kWh (43-byte response)"""
     d = messages[0].data
     if len(d) == 0:
         return None
@@ -305,11 +305,30 @@ def lbc(messages):
     if (hv_battery_current_2 & 0x8000000) == 0x8000000:
         hv_battery_current_2 = hv_battery_current_2 | -0x100000000
     return {
-        "state_of_charge": int.from_bytes(d[33:36]) / 10000,
+        "hv_battery_voltage": int.from_bytes(d[20:22]) / 100,
+        "hv_battery_health": int.from_bytes(d[28:30]) / 100,
+        "state_of_charge": int.from_bytes(d[30:34]) / 10000,
+        "hv_battery_Ah": int.from_bytes(d[35:38]) / 10000,
+        "hv_battery_current_1": hv_battery_current_1 / 1024,
+        "hv_battery_current_2": hv_battery_current_2 / 1024,
+    }
+
+def lbc_ze1(messages):
+    """Decode LBC message for ZE1"""
+    d = messages[0].data
+    if len(d) == 0:
+        return None
+    hv_battery_current_1 = int.from_bytes(d[2:6], byteorder="big", signed=False)
+    hv_battery_current_2 = int.from_bytes(d[8:12], byteorder="big", signed=False)
+    if (hv_battery_current_1 & 0x8000000) == 0x8000000:
+        hv_battery_current_1 = hv_battery_current_1 | -0x100000000
+    if (hv_battery_current_2 & 0x8000000) == 0x8000000:
+        hv_battery_current_2 = hv_battery_current_2 | -0x100000000
+    return {
+        "hv_battery_voltage": int.from_bytes(d[20:22]) / 100,
         "hv_battery_health": int.from_bytes(d[30:32]) / 102.4,
+        "state_of_charge": int.from_bytes(d[33:36]) / 10000,
         "hv_battery_Ah": int.from_bytes(d[37:40]) / 10000,
         "hv_battery_current_1": hv_battery_current_1 / 1024,
         "hv_battery_current_2": hv_battery_current_2 / 1024,
-        "hv_battery_voltage": int.from_bytes(d[20:22]) / 100,
     }
-
