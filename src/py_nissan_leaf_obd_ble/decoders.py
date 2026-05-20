@@ -251,10 +251,50 @@ def e_pedal_mode(messages):
 
 
 def odometer(messages):
-    """Decode Total odometer reading (km) messages."""
-    d = messages[0].data  # only operate on a single message
-    v = struct.unpack("!i", bytearray([0x00]) + d[3:6])[0]
-    return {"odometer": v}
+    """Decode Total odometer reading (km) from KWP2000 diagnostic session.
+    
+    Response from CAR-CAN ECU at 0x743 via ReadDataByLocalIdentifier (service 0x21).
+    ISO 15765-4 first frame format: [0x6N] [length] [padding] [odometer...]
+    Odometer is a 4-byte big-endian unsigned integer.
+    Example: 61 01 00 00 00 00 00 00 00 01 57 2c where bytes[8:12] = 0x0001572c = 87,852 km.
+    
+    Verified on 2016 Nissan Leaf (active polling, on-demand read).
+    """
+    import logging
+    logger = logging.getLogger(__name__)
+    
+    # For multi-frame ISO 15765-4 responses
+    d = messages[0].data if messages else bytes()
+    
+    logger.debug(f"odometer: Full data ({len(d)} bytes): {d.hex() if d else '(empty)'}")
+    
+    if len(d) < 4:
+        logger.warning(f"odometer: Insufficient data ({len(d)} bytes)")
+        return {"odometer": 0}
+    
+    # Detect frame type and extract odometer from correct position
+    if len(d) >= 12 and d[0] == 0x61:
+        # ISO 15765-4 first frame (0x61 = frame type)
+        # Structure: [0x61] [length_byte] [padding...] [odometer @ byte 8]
+        logger.debug(f"odometer: ISO 15765-4 first frame detected")
+        if len(d) >= 12:
+            v = int.from_bytes(d[8:12], byteorder="big", signed=False)
+            logger.debug(f"odometer: Reading from [8:12] = {d[8:12].hex()} = {v} km")
+            return {"odometer": v}
+    
+    # Standard KWP2000 response: [0x60=service] [odometer...]
+    if len(d) >= 5 and d[0] == 0x60:
+        v = int.from_bytes(d[1:5], byteorder="big", signed=False)
+        logger.debug(f"odometer: KWP2000 format [1:5] = {d[1:5].hex()} = {v} km")
+        return {"odometer": v}
+    
+    # Fallback: try reading 4 bytes from start
+    if len(d) >= 4:
+        v = int.from_bytes(d[0:4], byteorder="big", signed=False)
+        logger.debug(f"odometer: Fallback format [0:4] = {d[0:4].hex()} = {v} km")
+        return {"odometer": v}
+    
+    return {"odometer": 0}
 
 
 def tp_fr(messages):
@@ -313,3 +353,13 @@ def lbc(messages):
         "hv_battery_voltage": int.from_bytes(d[20:22]) / 100,
     }
 
+# Decoders for CAN broadcast messages (multiple messages may be passed in, but only the first is used) to support ZE0/AZE0 generations
+def odometer_can_broadcast(messages):
+    """Decode odometer from CAN broadcast 0x5C5 (ZE0/AZE0 generations).
+    
+    Odometer is a 3-byte big-endian value at payload offset 1-3.
+    Verified working on 2016 Nissan Leaf with 87786->87787 transition.
+    """
+    d = messages[0].data  # 8-byte raw CAN frame
+    v = int.from_bytes(d[1:4], byteorder='big', signed=False)
+    return {"odometer": v}
